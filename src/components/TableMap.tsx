@@ -82,15 +82,15 @@ export default function TableMap({ zone, reservedTables, partySize, onConfirm }:
       {/* Legend */}
       <div className="flex items-center gap-4 mb-4 text-xs flex-wrap">
         <div className="flex items-center gap-1.5">
-          <div className="w-4 h-3 rounded-sm bg-[#1a3a2a] border border-[var(--accent-green)]" />
+          <div className="w-4 h-3 rounded-sm bg-[#e6f3e9] border border-[var(--accent-green)]" />
           <span className="text-[var(--text-secondary)]">Disponible</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <div className="w-4 h-3 rounded-sm bg-[#3a2a10] border-2 border-[var(--accent-gold)]" />
+          <div className="w-4 h-3 rounded-sm bg-[#f4e8cf] border-2 border-[var(--accent-gold)]" />
           <span className="text-[var(--text-secondary)]">Seleccionada</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <div className="w-4 h-3 rounded-sm bg-[#3a1a1a] border border-[var(--accent-red)] opacity-70" />
+          <div className="w-4 h-3 rounded-sm bg-[#f7dfdf] border border-[var(--accent-red)] opacity-70" />
           <span className="text-[var(--text-secondary)]">Reservada</span>
         </div>
         {zone.canMergeTables && (
@@ -102,9 +102,9 @@ export default function TableMap({ zone, reservedTables, partySize, onConfirm }:
       </div>
 
       {/* Map */}
-      <div className="border border-[var(--border-color)] rounded-xl bg-[var(--bg-secondary)] overflow-hidden">
+      <div className="border border-[var(--border-color)] rounded-xl bg-[var(--surface-soft)] overflow-hidden">
         <div className="text-center py-2 border-b border-[var(--border-color)] bg-[var(--bg-card)]">
-          <p className="text-xs text-[var(--accent-gold)] tracking-widest uppercase font-semibold">
+          <p className="text-xs text-[var(--accent-green)] tracking-widest uppercase font-semibold">
             — {zone.name} — Vista Superior —
           </p>
         </div>
@@ -204,7 +204,7 @@ export default function TableMap({ zone, reservedTables, partySize, onConfirm }:
                       cx={chair.cx}
                       cy={chair.cy}
                       r={3.5}
-                      fill={isReserved ? '#5a2a2a' : isSelected ? '#5a4a20' : '#2a4a3a'}
+                      fill={isReserved ? '#f1cfcf' : isSelected ? '#efdfbe' : '#cfe7d7'}
                       stroke={isReserved ? 'var(--accent-red)' : isSelected ? 'var(--accent-gold)' : 'var(--accent-green)'}
                       strokeWidth={0.8}
                       opacity={isReserved ? 0.4 : 0.6}
@@ -217,7 +217,7 @@ export default function TableMap({ zone, reservedTables, partySize, onConfirm }:
                     y={pos.y + pos.h / 2 - 4}
                     textAnchor="middle"
                     className="text-[10px] font-bold"
-                    fill={isReserved ? '#aa5555' : isSelected ? 'var(--accent-gold)' : 'var(--accent-green)'}
+                    fill={isReserved ? '#b64747' : isSelected ? 'var(--accent-gold)' : 'var(--accent-green)'}
                   >
                     {pos.label}
                   </text>
@@ -257,10 +257,10 @@ export default function TableMap({ zone, reservedTables, partySize, onConfirm }:
 
       {/* Selection info */}
       {selected.length > 0 && (
-        <div className="mt-4 p-4 rounded-lg border border-[var(--accent-gold)]/30 bg-[var(--accent-gold)]/5">
+        <div className="mt-4 p-4 rounded-lg border border-[var(--accent-green)]/30 bg-[var(--accent-green)]/8">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div>
-              <p className="text-sm font-semibold text-[var(--accent-gold)]">
+              <p className="text-sm font-semibold text-[var(--accent-green)]">
                 {selected.length === 1 ? `Mesa ${selected[0]}` : `Mesas ${selected.join(' + ')} (pegadas)`}
               </p>
               <p className="text-xs text-[var(--text-secondary)] mt-1">
@@ -308,7 +308,7 @@ export default function TableMap({ zone, reservedTables, partySize, onConfirm }:
         className={`mt-6 w-full py-4 rounded-xl font-bold text-lg transition-all ${
           selected.length === 0
             ? 'bg-[var(--border-color)] text-[var(--text-muted)] cursor-not-allowed'
-            : 'bg-[var(--accent-gold)] text-[var(--bg-primary)] hover:bg-[var(--accent-gold-light)]'
+            : 'bg-[var(--accent-green)] text-white hover:opacity-90'
         }`}
       >
         {selected.length === 0 ? 'Selecciona una mesa' : 'Confirmar Seleccion'}

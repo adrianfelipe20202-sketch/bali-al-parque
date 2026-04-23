@@ -9,7 +9,7 @@ export default function DisclaimerBanner({ compact = false }: { compact?: boolea
   }
 
   return (
-    <div className="border border-[var(--accent-amber)]/30 bg-[var(--accent-amber)]/5 rounded-lg p-4">
+    <div className="ui-alert-warning">
       <div className="flex items-start gap-3">
         <span className="text-2xl shrink-0">⚠️</span>
         <div>

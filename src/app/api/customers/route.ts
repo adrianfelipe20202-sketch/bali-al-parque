@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServiceClient } from '@/lib/supabase';
+import { isAdminRequest } from '@/lib/admin-auth';
 
 export async function GET(req: NextRequest) {
-  const authHeader = req.headers.get('authorization');
-  if (!authHeader || authHeader !== `Bearer ${process.env.ADMIN_PASSWORD}`) {
+  if (!isAdminRequest(req)) {
     return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
   }
 

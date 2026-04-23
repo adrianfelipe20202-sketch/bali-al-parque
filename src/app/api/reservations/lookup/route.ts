@@ -4,16 +4,16 @@ import { supabase } from '@/lib/supabase';
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const code = searchParams.get('code')?.trim().toLowerCase();
-  const doc = searchParams.get('doc')?.trim();
+  const phone = searchParams.get('phone')?.trim();
 
-  if (!code || !doc) {
-    return NextResponse.json({ error: 'Codigo de reserva y documento son requeridos' }, { status: 400 });
+  if (!code || !phone) {
+    return NextResponse.json({ error: 'Codigo de reserva y telefono son requeridos' }, { status: 400 });
   }
 
   const { data, error } = await supabase
     .from('reservations')
     .select('*')
-    .eq('document_number', doc)
+    .eq('phone', phone)
     .order('created_at', { ascending: false });
 
   if (error) {
@@ -23,7 +23,7 @@ export async function GET(req: NextRequest) {
   const reservation = data?.find(r => r.id.slice(0, 8).toLowerCase() === code);
 
   if (!reservation) {
-    return NextResponse.json({ error: 'No se encontro la reserva. Verifica el codigo y documento.' }, { status: 404 });
+    return NextResponse.json({ error: 'No se encontro la reserva. Verifica el codigo y telefono.' }, { status: 404 });
   }
 
   return NextResponse.json(reservation);

@@ -1,34 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServiceClient } from '@/lib/supabase';
-import * as XLSX from 'xlsx';
+import { isAdminRequest } from '@/lib/admin-auth';
+import ExcelJS from 'exceljs';
 
-function toRow(r: Record<string, unknown>, i: number) {
-  return {
-    '#': i + 1,
-    'Hora': r.reservation_time,
-    'Nombre': `${r.first_name} ${r.last_name}`,
-    'Personas': r.party_size,
-    'Zona': r.zone_name || 'Por asignar',
-    'Mesa': r.merged_tables ? (r.merged_tables as string[]).join(' + ') : (r.table_label || 'Por asignar'),
-    'Capacidad': r.total_capacity || '-',
-    'Telefono': r.phone,
-    'Documento': r.document_number,
-    'Email': r.email,
-    'Paquete': r.package_name || '-',
-    'Notas': r.special_requests || '-',
-    'Estado': r.status === 'pending' ? 'Pendiente' : r.status === 'confirmed' ? 'Confirmada' : r.status as string,
-  };
+function buildRestaurantComment(reservation: Record<string, unknown>): string {
+  const parts: string[] = [];
+  if (reservation.package_name) {
+    parts.push(`pack: ${reservation.package_name as string}`);
+  }
+  if (reservation.special_requests) {
+    parts.push(reservation.special_requests as string);
+  }
+  if (reservation.allergies) {
+    parts.push(`alergias: ${reservation.allergies as string}`);
+  }
+  return parts.join(' | ');
 }
 
-const COL_WIDTHS = [
-  { wch: 4 }, { wch: 8 }, { wch: 25 }, { wch: 10 },
-  { wch: 15 }, { wch: 15 }, { wch: 10 }, { wch: 15 },
-  { wch: 15 }, { wch: 25 }, { wch: 20 }, { wch: 30 }, { wch: 12 },
-];
-
 export async function GET(req: NextRequest) {
-  const authHeader = req.headers.get('authorization');
-  if (!authHeader || authHeader !== `Bearer ${process.env.ADMIN_PASSWORD}`) {
+  if (!isAdminRequest(req)) {
     return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
   }
 
@@ -47,28 +37,70 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
-  const all = reservations || [];
-  const lunch = all.filter(r => {
-    const h = parseInt(r.reservation_time.split(':')[0]);
-    return h >= 12 && h < 18;
+  const all = (reservations || []).map((r: Record<string, unknown>) => ({
+    nombres: `${r.first_name} ${r.last_name}`.trim(),
+    pax: Number(r.party_size || 0),
+    hora: String(r.reservation_time || ''),
+    mesas: Array.isArray(r.merged_tables) && r.merged_tables.length > 0
+      ? r.merged_tables.join(' + ')
+      : String(r.table_label || 'Por asignar'),
+    comentario: buildRestaurantComment(r),
+  }));
+
+  const workbook = new ExcelJS.Workbook();
+  workbook.creator = 'Bali al Parque';
+  workbook.created = new Date();
+  const ws = workbook.addWorksheet('Reporte Total Reservas');
+
+  ws.addRow(['Reporte Total Reservas - Bali']);
+  ws.mergeCells('A1:E1');
+  ws.getCell('A1').font = { bold: true, size: 14 };
+  ws.getCell('A1').alignment = { horizontal: 'center' };
+
+  ws.addRow([`Fecha reporte: ${date}`]);
+  ws.mergeCells('A2:E2');
+  ws.getCell('A2').font = { size: 11, italic: true };
+
+  ws.addRow([]);
+
+  ws.columns = [
+    { key: 'nombres', width: 32 },
+    { key: 'pax', width: 10 },
+    { key: 'hora', width: 10 },
+    { key: 'mesas', width: 16 },
+    { key: 'comentario', width: 45 },
+  ];
+
+  const tableStart = 4;
+  const tableEnd = Math.max(5, all.length + 4);
+  ws.addTable({
+    name: 'ReporteReservasBali',
+    ref: `A${tableStart}`,
+    headerRow: true,
+    style: { theme: 'TableStyleMedium9', showRowStripes: true },
+    columns: [
+      { name: 'Nombres' },
+      { name: 'Pax' },
+      { name: 'Hora' },
+      { name: 'Mesa(s)' },
+      { name: 'Comentario de restaurante' },
+    ],
+    rows: all.map(row => [row.nombres, row.pax, row.hora, row.mesas, row.comentario]),
   });
-  const night = all.filter(r => {
-    const h = parseInt(r.reservation_time.split(':')[0]);
-    return h >= 18;
-  });
 
-  const wb = XLSX.utils.book_new();
+  const headerRow = ws.getRow(4);
+  headerRow.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+  headerRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF3A7F5A' } };
+  headerRow.alignment = { vertical: 'middle', horizontal: 'center' };
 
-  const wsLunch = XLSX.utils.json_to_sheet(lunch.map((r, i) => toRow(r, i)));
-  wsLunch['!cols'] = COL_WIDTHS;
-  XLSX.utils.book_append_sheet(wb, wsLunch, `Almuerzo 12-18h`);
+  for (let i = 5; i <= tableEnd; i++) {
+    ws.getRow(i).alignment = { vertical: 'middle' };
+    ws.getCell(`B${i}`).alignment = { horizontal: 'center' };
+    ws.getCell(`C${i}`).alignment = { horizontal: 'center' };
+  }
 
-  const wsNight = XLSX.utils.json_to_sheet(night.map((r, i) => toRow(r, i)));
-  wsNight['!cols'] = COL_WIDTHS;
-  XLSX.utils.book_append_sheet(wb, wsNight, `Noche 18-00h`);
-
-  const arrayBuf = XLSX.write(wb, { type: 'array', bookType: 'xlsx' });
-  const uint8 = new Uint8Array(arrayBuf);
+  const buffer = await workbook.xlsx.writeBuffer();
+  const uint8 = new Uint8Array(buffer as ArrayBuffer);
 
   return new NextResponse(uint8, {
     headers: {

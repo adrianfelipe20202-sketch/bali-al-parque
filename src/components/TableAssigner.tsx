@@ -1,20 +1,21 @@
 'use client';
 
 import { useState } from 'react';
-import { ZONES } from '@/lib/zones-data';
+import { ZONES, type ZoneData } from '@/lib/zones-data';
 import { canMergeTables, getAdjacentTables } from '@/lib/zone-layouts';
 import type { DBReservation } from '@/lib/types';
-import { TABLE_BLOCK_MINUTES } from '@/lib/types';
+import { TABLE_BLOCK_MINUTES, formatTime12 } from '@/lib/types';
 
 interface TableAssignerProps {
   reservation: DBReservation;
   existingReservations: DBReservation[];
+  zones?: ZoneData[];
   onAssign: (zoneSlug: string, zoneName: string, tableLabel: string, mergedTables: string[] | null, totalCapacity: number) => void;
   onClose: () => void;
 }
 
-function getMergedCapacity(zoneSlug: string, selectedLabels: string[]): number {
-  const zone = ZONES.find(z => z.slug === zoneSlug);
+function getMergedCapacity(zones: ZoneData[], zoneSlug: string, selectedLabels: string[]): number {
+  const zone = zones.find(z => z.slug === zoneSlug);
   if (!zone) return 0;
 
   if (zone.mergeRules) {
@@ -33,7 +34,7 @@ function getMergedCapacity(zoneSlug: string, selectedLabels: string[]): number {
   return selectedLabels.length > 1 ? Math.floor(sum * 0.85) : sum;
 }
 
-export default function TableAssigner({ reservation, existingReservations, onAssign, onClose }: TableAssignerProps) {
+export default function TableAssigner({ reservation, existingReservations, zones = ZONES, onAssign, onClose }: TableAssignerProps) {
   const [selectedZone, setSelectedZone] = useState<string | null>(reservation.zone_slug);
   const [selectedTables, setSelectedTables] = useState<string[]>([]);
 
@@ -46,13 +47,13 @@ export default function TableAssigner({ reservation, existingReservations, onAss
     })
     .flatMap(r => r.merged_tables || (r.table_label ? [r.table_label] : []));
 
-  const zone = selectedZone ? ZONES.find(z => z.slug === selectedZone) : null;
+  const zone = selectedZone ? zones.find(z => z.slug === selectedZone) : null;
 
   const totalCapacity = selectedTables.length === 0
     ? 0
     : selectedTables.length === 1
     ? (zone?.tables.find(t => t.label === selectedTables[0])?.capacity || 0)
-    : selectedZone ? getMergedCapacity(selectedZone, selectedTables) : 0;
+    : selectedZone ? getMergedCapacity(zones, selectedZone, selectedTables) : 0;
 
   const canAddTo = new Set<string>();
   if (zone?.canMergeTables && selectedTables.length > 0 && selectedZone) {
@@ -95,7 +96,7 @@ export default function TableAssigner({ reservation, existingReservations, onAss
           <div>
             <h3 className="font-bold text-[var(--accent-gold)]">Asignar Mesa</h3>
             <p className="text-xs text-[var(--text-muted)] mt-0.5">
-              {reservation.first_name} {reservation.last_name} — {reservation.party_size} personas — {reservation.reservation_time}
+              {reservation.first_name} {reservation.last_name} — {reservation.party_size} personas — {formatTime12(reservation.reservation_time)}
             </p>
           </div>
           <button onClick={onClose} className="text-[var(--text-muted)] hover:text-[var(--accent-red)] text-lg">✕</button>
@@ -105,7 +106,7 @@ export default function TableAssigner({ reservation, existingReservations, onAss
         <div className="mb-4">
           <p className="text-xs text-[var(--text-muted)] mb-2">Zona</p>
           <div className="flex flex-wrap gap-2">
-            {ZONES.map(z => {
+            {zones.map(z => {
               const zoneOccupied = occupiedTables.filter(t => z.tables.some(zt => zt.label === t)).length;
               const available = z.tables.length - zoneOccupied;
               return (

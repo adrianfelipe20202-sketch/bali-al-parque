@@ -91,7 +91,7 @@ export const ZONES: ZoneData[] = [
     name: 'Zona 4',
     slug: 'zona-4',
     description: 'Zona acogedora para grupos pequeños',
-    availableDays: ALL_DAYS,
+    availableDays: THU_TO_SUN,
     canMergeTables: false,
     positionOrder: 4,
     tables: [

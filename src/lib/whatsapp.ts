@@ -1,5 +1,5 @@
 // CAMBIAR ESTE NUMERO por el WhatsApp real de Bali al Parque
-const WHATSAPP_NUMBER = '573001234567';
+const WHATSAPP_NUMBER = '573172254545';
 
 export function getWhatsAppReservationLink(data: {
   name: string;
@@ -9,17 +9,15 @@ export function getWhatsAppReservationLink(data: {
   code: string;
   packageName?: string;
 }): string {
-  let msg = `Hola Bali al Parque! Acabo de hacer mi reserva:\n\n`;
-  msg += `Codigo: *${data.code}*\n`;
-  msg += `Nombre: ${data.name}\n`;
-  msg += `Fecha: ${data.date}\n`;
-  msg += `Hora: ${data.time}\n`;
-  msg += `Personas: ${data.partySize}\n`;
-  if (data.packageName) {
-    msg += `\nPaquete: *${data.packageName}*\n`;
-    msg += `Quiero confirmar mi paquete y realizar el pago.\n`;
-  }
-  msg += `\nQuedo atento a la confirmacion!`;
+  const site = (process.env.NEXT_PUBLIC_SITE_URL || 'https://bali-al-parque-reservas.vercel.app').replace(/\/+$/, '');
+  // Mantener el link corto: WhatsApp codifica todo el texto en el URL.
+  const base = `Hola! Soy ${data.name}.`;
+  const core = `Reserva Bali al Parque. Código: *${data.code}*.`;
+  const when = `(${data.date} ${data.time}, ${data.partySize} pers.)`;
+  const pkg = data.packageName ? ` Paquete: *${data.packageName}*.` : '';
+  const link = ` Ver: ${site}/r/${data.code}`;
+  const ask = ` ¿Me confirmas por favor?`;
+  const msg = `${base} ${core} ${when}.${pkg}${link}${ask}`;
 
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
 }
@@ -30,14 +28,40 @@ export function getWhatsAppPaymentLink(data: {
   packagePrice: string;
   name: string;
 }): string {
-  let msg = `Hola! Quiero confirmar y pagar mi paquete de reserva:\n\n`;
-  msg += `Codigo reserva: *${data.code}*\n`;
-  msg += `Nombre: ${data.name}\n`;
-  msg += `Paquete: *${data.packageName}*\n`;
-  msg += `Precio: ${data.packagePrice}\n`;
-  msg += `\nPor favor indicame como realizar el pago.`;
+  const msg =
+    `Hola! Soy ${data.name}. ` +
+    `Quiero pagar mi paquete. ` +
+    `Código: *${data.code}*. ` +
+    `Paquete: *${data.packageName}* (${data.packagePrice}). ` +
+    `¿Me indicas cómo hago el pago?`;
 
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+}
+
+export function getWhatsAppSelfConfirmationLink(data: {
+  phone: string;
+  code: string;
+  name: string;
+  date: string;
+  time: string;
+  partySize: number;
+  tableText?: string;
+  packageName?: string;
+}): string | null {
+  const phoneDigits = data.phone.replace(/\D/g, '');
+  if (phoneDigits.length < 10) {
+    return null;
+  }
+  const normalizedPhone = phoneDigits.length === 10 ? `57${phoneDigits}` : phoneDigits;
+
+  const pkg = data.packageName ? ` Paquete: ${data.packageName}.` : '';
+  const table = data.tableText ? ` ${data.tableText}.` : '';
+  const msg =
+    `Hola ${data.name}, tu reserva en Bali al Parque fue creada.` +
+    ` Código: ${data.code}. Fecha: ${data.date}. Hora: ${data.time}.` +
+    ` Personas: ${data.partySize}.${table}${pkg}`;
+
+  return `https://wa.me/${normalizedPhone}?text=${encodeURIComponent(msg)}`;
 }
 
 export { WHATSAPP_NUMBER };

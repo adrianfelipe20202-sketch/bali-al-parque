@@ -6,18 +6,18 @@ export default function MapaRestaurantePage() {
   return (
     <>
       <Header />
-      <main className="flex-1 max-w-5xl mx-auto px-4 py-8 w-full">
+      <main className="flex-1 ui-container max-w-5xl py-8">
         <div className="text-center mb-8">
           <p className="text-[var(--accent-gold)] tracking-[0.2em] text-sm uppercase mb-2">Conoce</p>
-          <h2 className="text-3xl font-bold text-[var(--text-primary)]">Nuestras Zonas</h2>
+          <h2 className="ui-title text-3xl">Nuestras Zonas</h2>
           <p className="text-sm text-[var(--text-secondary)] mt-2">
-            Plano del restaurante
+            Distribución general del restaurante para elegir mejor tu experiencia
           </p>
         </div>
 
-        <div className="border border-[var(--border-color)] rounded-xl bg-[var(--bg-secondary)] overflow-hidden">
+        <div className="ui-card overflow-hidden">
           <div className="text-center py-2 border-b border-[var(--border-color)] bg-[var(--bg-card)]">
-            <p className="text-xs text-[var(--accent-gold)] tracking-widest uppercase font-semibold">
+            <p className="text-xs text-[var(--accent-green)] tracking-widest uppercase font-semibold">
               Bali al Parque — Plano General
             </p>
           </div>
@@ -44,22 +44,22 @@ export default function MapaRestaurantePage() {
                    L 350,428 C 300,425 250,420 210,410 L 160,395 C 130,385 105,370 85,345
                    L 65,310 C 50,285 42,255 38,225 L 35,190 C 34,170 38,150 45,135 Z"
                 fill="none"
-                stroke="var(--text-muted)"
+                stroke="var(--text-secondary)"
                 strokeWidth="1.5"
                 opacity="0.5"
               />
 
               {/* BALI logo + compass rose - top left */}
               <g transform="translate(80, 48)">
-                <text x="0" y="-18" textAnchor="middle" fill="var(--accent-gold)" className="text-[13px] font-black tracking-[0.3em]" opacity="0.7">BALI</text>
-                <circle cx="0" cy="8" r="16" fill="none" stroke="var(--accent-gold)" strokeWidth="0.8" opacity="0.5" />
-                <line x1="0" y1="-7" x2="0" y2="23" stroke="var(--accent-gold)" strokeWidth="0.8" opacity="0.5" />
-                <line x1="-15" y1="8" x2="15" y2="8" stroke="var(--accent-gold)" strokeWidth="0.8" opacity="0.5" />
-                <polygon points="0,-7 -3,0 3,0" fill="var(--accent-gold)" opacity="0.6" />
-                <text x="0" y="-9" textAnchor="middle" fill="var(--accent-gold)" className="text-[7px]" opacity="0.6">N</text>
-                <text x="19" y="11" textAnchor="middle" fill="var(--accent-gold)" className="text-[7px]" opacity="0.5">E</text>
-                <text x="0" y="30" textAnchor="middle" fill="var(--accent-gold)" className="text-[7px]" opacity="0.5">S</text>
-                <text x="-19" y="11" textAnchor="middle" fill="var(--accent-gold)" className="text-[7px]" opacity="0.5">O</text>
+                <text x="0" y="-18" textAnchor="middle" fill="var(--accent-green)" className="text-[13px] font-black tracking-[0.3em]" opacity="0.7">BALI</text>
+                <circle cx="0" cy="8" r="16" fill="none" stroke="var(--accent-green)" strokeWidth="0.8" opacity="0.5" />
+                <line x1="0" y1="-7" x2="0" y2="23" stroke="var(--accent-green)" strokeWidth="0.8" opacity="0.5" />
+                <line x1="-15" y1="8" x2="15" y2="8" stroke="var(--accent-green)" strokeWidth="0.8" opacity="0.5" />
+                <polygon points="0,-7 -3,0 3,0" fill="var(--accent-green)" opacity="0.6" />
+                <text x="0" y="-9" textAnchor="middle" fill="var(--accent-green)" className="text-[7px]" opacity="0.6">N</text>
+                <text x="19" y="11" textAnchor="middle" fill="var(--accent-green)" className="text-[7px]" opacity="0.5">E</text>
+                <text x="0" y="30" textAnchor="middle" fill="var(--accent-green)" className="text-[7px]" opacity="0.5">S</text>
+                <text x="-19" y="11" textAnchor="middle" fill="var(--accent-green)" className="text-[7px]" opacity="0.5">O</text>
               </g>
 
               {/* ===== SUGGARNASA - far left, small area ===== */}
@@ -258,7 +258,7 @@ export default function MapaRestaurantePage() {
         <div className="mt-8 text-center">
           <Link
             href="/reservar"
-            className="inline-block px-8 py-3 bg-[var(--accent-gold)] text-[var(--bg-primary)] rounded-xl font-bold hover:bg-[var(--accent-gold-light)] transition-all"
+            className="inline-block px-8 py-3 bg-[var(--accent-green)] text-white rounded-xl font-bold hover:opacity-90 transition-all"
           >
             Reservar Ahora
           </Link>

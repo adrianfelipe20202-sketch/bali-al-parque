@@ -25,7 +25,7 @@ export default function StepIndicator({ current, largeGroup }: { current: number
       {steps.map((step, i) => (
         <div key={step.num} className="flex items-center gap-2">
           <div
-            className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-all ${
+            className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-all shadow-sm ${
               step.num < current
                 ? 'step-completed'
                 : step.num === current
@@ -38,7 +38,7 @@ export default function StepIndicator({ current, largeGroup }: { current: number
           <span
             className={`text-xs hidden sm:inline ${
               step.num === current
-                ? 'text-[var(--accent-gold)] font-semibold'
+                ? 'text-[var(--accent-green)] font-semibold'
                 : 'text-[var(--text-muted)]'
             }`}
           >
@@ -47,7 +47,7 @@ export default function StepIndicator({ current, largeGroup }: { current: number
           {i < steps.length - 1 && (
             <div
               className={`w-8 sm:w-12 h-0.5 ${
-                step.num < current ? 'bg-[var(--accent-green)]' : 'bg-[var(--border-color)]'
+                step.num < current ? 'bg-[var(--accent-gold)]' : 'bg-[var(--border-color)]'
               }`}
             />
           )}

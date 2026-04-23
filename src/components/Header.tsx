@@ -14,16 +14,16 @@ export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[var(--border-color)] bg-[var(--bg-primary)]/95 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-[var(--border-color)] bg-[var(--bg-card)]/95 backdrop-blur-md">
       <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2">
-          <span className="text-2xl">🌴</span>
+          <span className="text-2xl">🌿</span>
           <div>
-            <h1 className="text-lg font-bold text-[var(--accent-gold)] tracking-wider uppercase">
+            <h1 className="text-lg font-bold text-[var(--accent-green)] tracking-wider uppercase">
               Bali al Parque
             </h1>
             <p className="text-[10px] text-[var(--text-muted)] tracking-widest uppercase">
-              Restaurante & Bar
+              Cocina tropical al aire libre
             </p>
           </div>
         </Link>
@@ -40,7 +40,7 @@ export default function Header() {
           ))}
           <Link
             href="/reservar"
-            className="px-5 py-2 bg-[var(--accent-gold)] text-[var(--bg-primary)] rounded-lg font-semibold text-sm hover:bg-[var(--accent-gold-light)] transition-colors"
+            className="px-5 py-2 bg-[var(--accent-green)] text-white rounded-lg font-semibold text-sm hover:opacity-90 transition-colors"
           >
             Reservar
           </Link>
@@ -61,7 +61,7 @@ export default function Header() {
       </div>
 
       {menuOpen && (
-        <div className="md:hidden border-t border-[var(--border-color)] bg-[var(--bg-secondary)] px-4 py-4 flex flex-col gap-3">
+        <div className="md:hidden border-t border-[var(--border-color)] bg-[var(--surface-soft)] px-4 py-4 flex flex-col gap-3">
           {NAV_LINKS.map(link => (
             <Link
               key={link.href}
@@ -74,7 +74,7 @@ export default function Header() {
           ))}
           <Link
             href="/reservar"
-            className="px-5 py-2 bg-[var(--accent-gold)] text-[var(--bg-primary)] rounded-lg font-semibold text-sm text-center"
+            className="px-5 py-2 bg-[var(--accent-green)] text-white rounded-lg font-semibold text-sm text-center"
             onClick={() => setMenuOpen(false)}
           >
             Reservar

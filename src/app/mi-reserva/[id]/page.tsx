@@ -4,7 +4,7 @@ import { useEffect, useState, use } from 'react';
 import { useRouter } from 'next/navigation';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import { TIME_SLOTS } from '@/lib/types';
+import { TIME_SLOT_OPTIONS, formatTime12 } from '@/lib/types';
 import type { DBReservation } from '@/lib/types';
 import { PACKAGES, formatPrice } from '@/lib/zones-data';
 
@@ -20,7 +20,7 @@ export default function MiReservaDetallePage({ params }: { params: Promise<{ id:
   const { id } = use(params);
   const router = useRouter();
   const [reservation, setReservation] = useState<DBReservation | null>(null);
-  const [doc, setDoc] = useState('');
+  const [phone, setPhone] = useState('');
   const [editing, setEditing] = useState(false);
   const [editTime, setEditTime] = useState('');
   const [editDate, setEditDate] = useState('');
@@ -33,8 +33,8 @@ export default function MiReservaDetallePage({ params }: { params: Promise<{ id:
 
   useEffect(() => {
     const saved = sessionStorage.getItem('bali_my_reservation');
-    const savedDoc = sessionStorage.getItem('bali_my_doc');
-    if (!saved || !savedDoc) {
+    const savedPhone = sessionStorage.getItem('bali_my_phone');
+    if (!saved || !savedPhone) {
       router.push('/mi-reserva');
       return;
     }
@@ -44,7 +44,7 @@ export default function MiReservaDetallePage({ params }: { params: Promise<{ id:
       return;
     }
     setReservation(r);
-    setDoc(savedDoc);
+    setPhone(savedPhone);
     setEditTime(r.reservation_time);
     setEditDate(r.reservation_date);
     setEditPartySize(r.party_size);
@@ -62,7 +62,7 @@ export default function MiReservaDetallePage({ params }: { params: Promise<{ id:
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          document_number: doc,
+          phone,
           reservation_time: editTime,
           reservation_date: editDate,
           party_size: editPartySize,
@@ -94,7 +94,7 @@ export default function MiReservaDetallePage({ params }: { params: Promise<{ id:
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          document_number: doc,
+          phone,
           status: 'cancelled',
         }),
       });
@@ -178,10 +178,6 @@ export default function MiReservaDetallePage({ params }: { params: Promise<{ id:
                 <p>{reservation.first_name} {reservation.last_name}</p>
               </div>
               <div>
-                <span className="text-[var(--text-muted)]">Documento:</span>
-                <p>{reservation.document_number}</p>
-              </div>
-              <div>
                 <span className="text-[var(--text-muted)]">Email:</span>
                 <p className="truncate">{reservation.email}</p>
               </div>
@@ -227,8 +223,8 @@ export default function MiReservaDetallePage({ params }: { params: Promise<{ id:
                       onChange={e => setEditTime(e.target.value)}
                       className="w-full px-3 py-2 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-primary)] text-sm focus:outline-none focus:border-[var(--accent-gold)]"
                     >
-                      {TIME_SLOTS.map(t => (
-                        <option key={t} value={t}>{t}</option>
+                      {TIME_SLOT_OPTIONS.map(t => (
+                        <option key={t.value} value={t.value}>{t.label}</option>
                       ))}
                     </select>
                   </div>
@@ -283,7 +279,7 @@ export default function MiReservaDetallePage({ params }: { params: Promise<{ id:
                 </div>
                 <div>
                   <span className="text-[var(--text-muted)]">Hora:</span>
-                  <p>{reservation.reservation_time}</p>
+                  <p>{formatTime12(reservation.reservation_time)}</p>
                 </div>
                 <div>
                   <span className="text-[var(--text-muted)]">Personas:</span>

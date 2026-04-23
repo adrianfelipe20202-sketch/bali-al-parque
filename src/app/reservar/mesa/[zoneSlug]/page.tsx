@@ -10,7 +10,7 @@ import DisclaimerBanner from '@/components/DisclaimerBanner';
 import { ZONES } from '@/lib/zones-data';
 import { supabase } from '@/lib/supabase';
 import type { ReservationFormData } from '@/lib/types';
-import { getConflictingTimeSlots } from '@/lib/types';
+import { getConflictingTimeSlots, formatTime12 } from '@/lib/types';
 
 export default function MesaPage() {
   const router = useRouter();
@@ -22,6 +22,10 @@ export default function MesaPage() {
   const [loading, setLoading] = useState(true);
 
   const zone = ZONES.find(z => z.slug === zoneSlug);
+
+  useEffect(() => {
+    router.replace('/reservar/confirmacion');
+  }, [router]);
 
   useEffect(() => {
     const saved = sessionStorage.getItem('bali_reservation');
@@ -112,13 +116,13 @@ export default function MesaPage() {
   return (
     <>
       <Header />
-      <main className="flex-1 max-w-4xl mx-auto px-4 py-6 w-full">
+      <main className="flex-1 ui-container max-w-4xl py-6">
         <StepIndicator current={3} />
 
         <div className="text-center mb-4">
-          <h2 className="text-2xl font-bold text-[var(--text-primary)]">Selecciona tu Mesa</h2>
+          <h2 className="ui-title text-2xl">Selecciona tu Mesa</h2>
           <p className="text-sm text-[var(--text-secondary)] mt-1">
-            {zone.name} — {formData.partySize} personas — {formData.date} a las {formData.time}
+            {zone.name} — {formData.partySize} personas — {formData.date} a las {formatTime12(formData.time)}
           </p>
         </div>
 
@@ -136,7 +140,7 @@ export default function MesaPage() {
         <div className="mt-4">
           <button
             onClick={() => router.push('/reservar/zona')}
-            className="text-sm text-[var(--text-muted)] hover:text-[var(--accent-gold)] transition-colors"
+            className="text-sm text-[var(--text-muted)] hover:text-[var(--accent-green)] transition-colors"
           >
             ← Volver a zonas
           </button>
