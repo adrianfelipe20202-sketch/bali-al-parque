@@ -122,14 +122,17 @@ export default function AdminMapaPage() {
     return disabledZones.some(d => d.zone_slug === zoneSlug);
   }
 
+  const activeStatuses = new Set(['pending', 'confirmed', 'seated']);
+
   function getTableReservations(zoneSlug: string, tableLabel: string): DBReservation[] {
+    const active = reservations.filter(r => activeStatuses.has(r.status));
     const filtered = selectedTime
-      ? reservations.filter(r => {
+      ? active.filter(r => {
           const [rh, rm] = r.reservation_time.split(':').map(Number);
           const [th, tm] = selectedTime.split(':').map(Number);
           return Math.abs((rh * 60 + rm) - (th * 60 + tm)) < TABLE_BLOCK_MINUTES;
         })
-      : reservations;
+      : active;
 
     return filtered.filter(
       res => res.zone_slug === zoneSlug &&
@@ -272,7 +275,9 @@ export default function AdminMapaPage() {
       if (res.ok) {
         const updated = await res.json();
         setReservations(prev => prev.map(r => (r.id === id ? updated : r)));
-        setSelectedReservation(updated);
+        if (selectedReservation?.id === id) {
+          setSelectedReservation(updated);
+        }
       }
     } catch {
       // ignore

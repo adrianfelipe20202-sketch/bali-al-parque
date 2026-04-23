@@ -38,9 +38,10 @@ export default function TableAssigner({ reservation, existingReservations, zones
   const [selectedZone, setSelectedZone] = useState<string | null>(reservation.zone_slug);
   const [selectedTables, setSelectedTables] = useState<string[]>([]);
 
+  const inactiveStatuses = new Set(['cancelled', 'no_show', 'completed']);
   const occupiedTables = existingReservations
     .filter(r => {
-      if (r.id === reservation.id || r.status === 'cancelled' || r.reservation_date !== reservation.reservation_date) return false;
+      if (r.id === reservation.id || inactiveStatuses.has(r.status) || r.reservation_date !== reservation.reservation_date) return false;
       const [rh, rm] = r.reservation_time.split(':').map(Number);
       const [th, tm] = reservation.reservation_time.split(':').map(Number);
       return Math.abs((rh * 60 + rm) - (th * 60 + tm)) < TABLE_BLOCK_MINUTES;

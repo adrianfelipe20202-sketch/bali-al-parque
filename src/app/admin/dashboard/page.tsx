@@ -745,7 +745,7 @@ export default function DashboardPage() {
   const totalPeople = activeReservations.reduce((s, r) => s + r.party_size, 0);
   const clientCancellations = reservations.filter(r => r.status === 'cancelled' && r.cancelled_by === 'client');
   const clientModified = reservations.filter(r => r.modified_by_client && r.status !== 'cancelled');
-  const unassigned = reservations.filter(r => !r.table_label && r.status !== 'cancelled');
+  const unassigned = reservations.filter(r => !r.table_label && !['cancelled', 'no_show', 'completed'].includes(r.status));
   const withAllergies = reservations.filter(r => r.allergies && r.status !== 'cancelled');
 
   const analytics = useMemo(() => {
