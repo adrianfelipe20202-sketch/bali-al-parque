@@ -278,9 +278,14 @@ export default function AdminMapaPage() {
         if (selectedReservation?.id === id) {
           setSelectedReservation(updated);
         }
+        fetchReservations(token, selectedDate);
+      } else {
+        const err = await res.json().catch(() => ({ error: `Error ${res.status}` }));
+        alert(`Error al actualizar: ${err.error || res.statusText}`);
       }
-    } catch {
-      // ignore
+    } catch (e) {
+      alert('Error de conexion al actualizar la reserva');
+      console.error('updateStatus error:', e);
     }
     setUpdatingId(null);
   }

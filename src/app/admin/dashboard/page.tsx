@@ -263,9 +263,15 @@ export default function DashboardPage() {
       if (res.ok) {
         const updated = await res.json();
         setReservations(prev => prev.map(r => (r.id === id ? updated : r)));
+        lastUpdatedAtRef.current = null;
+        fetchReservations(token, selectedDate);
+      } else {
+        const err = await res.json().catch(() => ({ error: `Error ${res.status}` }));
+        alert(`Error al actualizar: ${err.error || res.statusText}`);
       }
-    } catch {
-      // Error updating
+    } catch (e) {
+      alert('Error de conexion al actualizar la reserva');
+      console.error('updateStatus error:', e);
     }
     setUpdatingId(null);
   }
@@ -291,9 +297,15 @@ export default function DashboardPage() {
       if (res.ok) {
         const updated = await res.json();
         setReservations(prev => prev.map(r => r.id === reservationId ? updated : r));
+        lastUpdatedAtRef.current = null;
+        fetchReservations(token, selectedDate);
+      } else {
+        const err = await res.json().catch(() => ({ error: `Error ${res.status}` }));
+        alert(`Error al asignar mesa: ${err.error || res.statusText}`);
       }
-    } catch {
-      // Error
+    } catch (e) {
+      alert('Error de conexion al asignar mesa');
+      console.error('handleAssignTable error:', e);
     }
     setUpdatingId(null);
     setAssigningReservation(null);
@@ -319,9 +331,15 @@ export default function DashboardPage() {
       if (res.ok) {
         const updated = await res.json();
         setReservations(prev => prev.map(r => (r.id === reservationId ? updated : r)));
+        lastUpdatedAtRef.current = null;
+        fetchReservations(token, selectedDate);
+      } else {
+        const err = await res.json().catch(() => ({ error: `Error ${res.status}` }));
+        alert(`Error al liberar mesa: ${err.error || res.statusText}`);
       }
-    } catch {
-      // ignore
+    } catch (e) {
+      alert('Error de conexion al liberar mesa');
+      console.error('clearTableAssignment error:', e);
     }
     setUpdatingId(null);
   }
