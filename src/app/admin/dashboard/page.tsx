@@ -7,6 +7,7 @@ import type { DBReservation, DBCustomer, AdminCustomTable } from '@/lib/types';
 import { TIME_SLOT_OPTIONS, formatTime12 } from '@/lib/types';
 import { ZONES } from '@/lib/zones-data';
 import { PACKAGES, formatPrice } from '@/lib/zones-data';
+import { getWhatsAppSelfConfirmationLink } from '@/lib/whatsapp';
 
 const TableAssigner = dynamic(() => import('@/components/TableAssigner'), {
   ssr: false,
@@ -597,6 +598,16 @@ export default function DashboardPage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'No se pudo crear la reserva');
+      const whatsLink = getWhatsAppSelfConfirmationLink({
+        phone: parsedWhats.phone,
+        code: data.id.slice(0, 8).toUpperCase(),
+        name: parsedWhats.first_name,
+        date: parsedWhats.reservation_date,
+        time: parsedWhats.reservation_time,
+        partySize: parsedWhats.party_size,
+        packageName: parsedWhats.package_name || undefined,
+      });
+      if (whatsLink) window.open(whatsLink, '_blank');
       setShowPasteWhatsApp(false);
       setWhatsText('');
       setParsedWhats(null);
@@ -654,6 +665,18 @@ export default function DashboardPage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Error al crear');
+
+      const pkgName = newForm.package_id ? (PACKAGES.find(p => p.id === newForm.package_id)?.name || undefined) : undefined;
+      const whatsLink = getWhatsAppSelfConfirmationLink({
+        phone: newForm.phone.trim(),
+        code: data.id.slice(0, 8).toUpperCase(),
+        name: newForm.first_name.trim(),
+        date: newForm.reservation_date,
+        time: newForm.reservation_time,
+        partySize: newForm.party_size,
+        packageName: pkgName,
+      });
+      if (whatsLink) window.open(whatsLink, '_blank');
 
       setShowNewReservation(false);
       await fetchReservations(token, selectedDate);
@@ -911,11 +934,11 @@ export default function DashboardPage() {
             <input
               type="date"
               value={selectedDate}
-              onChange={e => setSelectedDate(e.target.value)}
+              onChange={e => { knownReservationIdsRef.current = new Set(); hasBootstrappedRef.current = false; setSelectedDate(e.target.value); }}
               className="px-3 py-2 rounded-lg bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-primary)] text-sm focus:outline-none focus:border-[var(--accent-gold)]"
             />
             <button
-              onClick={() => setSelectedDate(new Date().toISOString().split('T')[0])}
+              onClick={() => { knownReservationIdsRef.current = new Set(); hasBootstrappedRef.current = false; setSelectedDate(new Date().toISOString().split('T')[0]); }}
               className="text-xs px-3 py-2 border border-[var(--border-color)] rounded-lg text-[var(--text-secondary)] hover:border-[var(--accent-gold)]"
             >
               Hoy
