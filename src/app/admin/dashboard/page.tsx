@@ -129,7 +129,10 @@ export default function DashboardPage() {
   const suppressAutoMapRef = useRef(false);
   const lastUpdatedAtRef = useRef<string | null>(null);
   const [page, setPage] = useState(1);
-  const pageSize = 60;
+  const pageSize = 30;
+  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({});
+
+  const toggleSection = (key: string) => setExpandedSections(prev => ({ ...prev, [key]: !prev[key] }));
 
   const [showBlocksManager, setShowBlocksManager] = useState(false);
   const [creatingBlock, setCreatingBlock] = useState(false);
@@ -986,83 +989,94 @@ export default function DashboardPage() {
           </div>
         )}
 
-        {/* Allergy alerts */}
-        {withAllergies.length > 0 && (
-          <div className="mb-6 p-4 rounded-xl border border-[var(--accent-amber)]/30 bg-[var(--accent-amber)]/5">
-            <h3 className="text-sm font-semibold text-[var(--accent-amber)] mb-2">
-              Clientes con alergias ({withAllergies.length})
-            </h3>
-            <div className="space-y-1">
+        {/* Compact alert bar */}
+        {(withAllergies.length > 0 || clientCancellations.length > 0 || clientModified.length > 0 || unassigned.length > 0) && (
+          <div className="mb-6 grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {withAllergies.length > 0 && (
+              <button onClick={() => toggleSection('allergies')} className={`p-3 rounded-xl border text-left transition-colors ${expandedSections.allergies ? 'border-[var(--accent-amber)] bg-[var(--accent-amber)]/10' : 'border-[var(--accent-amber)]/30 bg-[var(--accent-amber)]/5 hover:bg-[var(--accent-amber)]/10'}`}>
+                <p className="text-lg font-bold text-[var(--accent-amber)]">{withAllergies.length}</p>
+                <p className="text-[10px] text-[var(--accent-amber)]/70">Con alergias</p>
+              </button>
+            )}
+            {unassigned.length > 0 && (
+              <button onClick={() => toggleSection('unassigned')} className={`p-3 rounded-xl border text-left transition-colors ${expandedSections.unassigned ? 'border-[var(--accent-gold)] bg-[var(--accent-gold)]/10' : 'border-[var(--accent-gold)]/30 bg-[var(--accent-gold)]/5 hover:bg-[var(--accent-gold)]/10'}`}>
+                <p className="text-lg font-bold text-[var(--accent-gold)]">{unassigned.length}</p>
+                <p className="text-[10px] text-[var(--accent-gold)]/70">Sin mesa</p>
+              </button>
+            )}
+            {clientCancellations.length > 0 && (
+              <button onClick={() => toggleSection('cancelled')} className={`p-3 rounded-xl border text-left transition-colors ${expandedSections.cancelled ? 'border-[var(--accent-red)] bg-[var(--accent-red)]/10' : 'border-[var(--accent-red)]/30 bg-[var(--accent-red)]/5 hover:bg-[var(--accent-red)]/10'}`}>
+                <p className="text-lg font-bold text-[var(--accent-red)]">{clientCancellations.length}</p>
+                <p className="text-[10px] text-[var(--accent-red)]/70">Canceladas cliente</p>
+              </button>
+            )}
+            {clientModified.length > 0 && (
+              <button onClick={() => toggleSection('modified')} className={`p-3 rounded-xl border text-left transition-colors ${expandedSections.modified ? 'border-orange-500 bg-orange-500/10' : 'border-orange-500/30 bg-orange-500/5 hover:bg-orange-500/10'}`}>
+                <p className="text-lg font-bold text-orange-400">{clientModified.length}</p>
+                <p className="text-[10px] text-orange-400/70">Editadas cliente</p>
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* Expandable: Allergies */}
+        {expandedSections.allergies && withAllergies.length > 0 && (
+          <div className="mb-4 p-3 rounded-xl border border-[var(--accent-amber)]/30 bg-[var(--accent-amber)]/5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1">
               {withAllergies.map(r => (
-                <p key={r.id} className="text-xs text-[var(--text-secondary)]">
+                <p key={r.id} className="text-[11px] text-[var(--text-secondary)] truncate">
                   <span className="text-[var(--accent-amber)] font-mono">{formatTime12(r.reservation_time)}</span>
-                  {' — '}{r.first_name} {r.last_name}
-                  {r.zone_name && <span className="text-[var(--text-muted)]"> | {r.zone_name}</span>}
-                  {r.table_label && <span className="text-[var(--text-muted)]"> Mesa {r.table_label}</span>}
-                  <span className="text-[var(--accent-red)] font-semibold ml-2">Alergia: {r.allergies}</span>
+                  {' '}{r.first_name} — <span className="text-[var(--accent-red)] font-semibold">{r.allergies}</span>
+                  {r.table_label && <span className="text-[var(--text-muted)]"> (M{r.table_label})</span>}
                 </p>
               ))}
             </div>
           </div>
         )}
 
-        {/* Notifications */}
-        {clientCancellations.length > 0 && (
-          <div className="mb-6 p-4 rounded-xl border border-[var(--accent-red)]/30 bg-[var(--accent-red)]/5">
-            <h3 className="text-sm font-semibold text-[var(--accent-red)] mb-2">
-              Cancelaciones por cliente ({clientCancellations.length})
-            </h3>
-            <div className="space-y-1">
-              {clientCancellations.map(r => (
-                <p key={r.id} className="text-xs text-[var(--text-secondary)]">
-                  <span className="text-[var(--accent-red)] font-mono">{formatTime12(r.reservation_time)}</span>
-                  {' — '}{r.first_name} {r.last_name} ({r.party_size} pers.)
-                  {r.phone && <span className="text-[var(--text-muted)]"> Tel: {r.phone}</span>}
-                </p>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Client modifications */}
-        {clientModified.length > 0 && (
-          <div className="mb-6 p-4 rounded-xl border border-orange-500/30 bg-orange-500/5">
-            <h3 className="text-sm font-semibold text-orange-400 mb-2">
-              Modificadas por cliente ({clientModified.length})
-            </h3>
-            <div className="space-y-1">
-              {clientModified.map(r => (
-                <p key={r.id} className="text-xs text-[var(--text-secondary)]">
-                  <span className="text-orange-400 font-mono">{formatTime12(r.reservation_time)}</span>
-                  {' — '}{r.first_name} {r.last_name} ({r.party_size} pers.)
-                  {r.zone_name && <span className="text-[var(--text-muted)]"> | {r.zone_name}</span>}
-                  {r.table_label && <span className="text-[var(--text-muted)]"> Mesa {r.merged_tables ? r.merged_tables.join('+') : r.table_label}</span>}
-                </p>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Unassigned reservations */}
-        {unassigned.length > 0 && (
-          <div className="mb-6 p-4 rounded-xl border border-[var(--accent-amber)]/30 bg-[var(--accent-amber)]/5">
-            <h3 className="text-sm font-semibold text-[var(--accent-amber)] mb-2">
-              Reservas sin mesa asignada ({unassigned.length})
-            </h3>
-            <div className="space-y-2">
+        {/* Expandable: Unassigned */}
+        {expandedSections.unassigned && unassigned.length > 0 && (
+          <div className="mb-4 p-3 rounded-xl border border-[var(--accent-gold)]/30 bg-[var(--accent-gold)]/5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5">
               {unassigned.map(r => (
-                <div key={r.id} className="flex items-center justify-between gap-2 flex-wrap">
-                  <p className="text-xs text-[var(--text-secondary)]">
+                <div key={r.id} className="flex items-center justify-between gap-1 text-[11px]">
+                  <span className="text-[var(--text-secondary)] truncate">
                     <span className="text-[var(--accent-amber)] font-mono">{formatTime12(r.reservation_time)}</span>
-                    {' — '}{r.first_name} {r.last_name} ({r.party_size} pers.)
-                  </p>
-                  <button
-                    onClick={() => setAssigningReservation(r)}
-                    className="text-[10px] px-3 py-1 rounded bg-[var(--accent-gold)]/10 text-[var(--accent-gold)] hover:bg-[var(--accent-gold)]/20 font-semibold"
-                  >
-                    Asignar Mesa
+                    {' '}{r.first_name} ({r.party_size}p)
+                  </span>
+                  <button onClick={() => setAssigningReservation(r)} className="shrink-0 text-[9px] px-2 py-0.5 rounded bg-[var(--accent-gold)]/10 text-[var(--accent-gold)] hover:bg-[var(--accent-gold)]/20 font-semibold">
+                    Asignar
                   </button>
                 </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Expandable: Cancellations */}
+        {expandedSections.cancelled && clientCancellations.length > 0 && (
+          <div className="mb-4 p-3 rounded-xl border border-[var(--accent-red)]/30 bg-[var(--accent-red)]/5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1">
+              {clientCancellations.map(r => (
+                <p key={r.id} className="text-[11px] text-[var(--text-secondary)] truncate">
+                  <span className="text-[var(--accent-red)] font-mono">{formatTime12(r.reservation_time)}</span>
+                  {' '}{r.first_name} {r.last_name} ({r.party_size}p)
+                </p>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Expandable: Modified */}
+        {expandedSections.modified && clientModified.length > 0 && (
+          <div className="mb-4 p-3 rounded-xl border border-orange-500/30 bg-orange-500/5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1">
+              {clientModified.map(r => (
+                <p key={r.id} className="text-[11px] text-[var(--text-secondary)] truncate">
+                  <span className="text-orange-400 font-mono">{formatTime12(r.reservation_time)}</span>
+                  {' '}{r.first_name} {r.last_name} ({r.party_size}p)
+                  {r.table_label && <span className="text-[var(--text-muted)]"> M{r.table_label}</span>}
+                </p>
               ))}
             </div>
           </div>
